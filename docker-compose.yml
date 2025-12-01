@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # Database
+  mongo_db:
+    image: mongo:latest
+    container_name: log_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Backend API
+  api_service:
+    build: ./backend
+    container_name: log_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo_db
+    environment:
+      - MONGO_URL=mongodb://mongo_db:27017/
+
+  # Frontend Dashboard
+  ui_dashboard:
+    build: ./frontend
+    container_name: log_ui
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api_service
+    environment:
+      - API_URL=http://api_service:8000
+
+volumes:
+  mongo_data:
